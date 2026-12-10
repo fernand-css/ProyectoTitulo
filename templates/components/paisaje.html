@@ -1,0 +1,15 @@
+{# Panel de identidad de las pantallas de acceso: marca, lema y la ilustración de un mostrador de farmacia. #}
+{# Dos composiciones de la misma escena: la alta (escritorio) y la ancha (celular), para que la marca nunca se monte sobre ella. #}
+<header class="paisaje">
+  <a class="marca" href="{% url 'coreapp:inicio' %}">
+    <svg class="marca-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#marca"/></svg>
+    <span class="marca-texto"><strong>Farmacia</strong><span>CESFAM San Nicolás</span></span>
+  </a>
+  <p class="paisaje-lema">Departamento de Salud Municipal<br>San Nicolás, Región de Ñuble</p>
+  <svg class="paisaje-arte" viewBox="0 0 600 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <use href="#farmacia-mostrador" x="0" y="250" width="600" height="520"/>
+  </svg>
+  <svg class="paisaje-arte-movil" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <use href="#farmacia-mostrador" x="240" y="120" width="360" height="312"/>
+  </svg>
+</header>

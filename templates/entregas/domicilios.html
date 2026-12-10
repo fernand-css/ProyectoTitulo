@@ -1,0 +1,28 @@
+{% extends 'entregas/base.html' %}
+{% load static %}
+{% block titulo %}Domicilios · Entregas · Farmacia{% endblock %}
+{% block entregas %}
+{% if es_encargado %}
+{% include 'entregas/_cabecera.html' with titulo='Domicilios' texto='Pacientes del reparto con su domicilio. Regístralo o corrígelo y márcalo como verificado al visitarlo.' %}
+{% else %}
+{% include 'entregas/_cabecera.html' with titulo='Entregas a domicilio' texto='Domicilios de los pacientes del reparto: postrados, de 80 años o más y excepciones.' %}
+{% endif %}
+
+{# Búsqueda en vivo (static/js/busqueda_en_vivo.js): la lista se actualiza al escribir o cambiar un filtro, por POST. #}
+<form class="filtros-entregas" method="post" role="search" aria-label="Buscar y filtrar domicilios" data-en-vivo="busqueda">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="message message-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="filtros-campos">
+    <div class="campo"><label for="{{ form.buscar.id_for_label }}">{{ form.buscar.label }}</label>{{ form.buscar }}</div>
+    <div class="campo"><label for="{{ form.sector.id_for_label }}">{{ form.sector.label }}</label>{{ form.sector }}</div>
+    <div class="campo"><label for="{{ form.estado.id_for_label }}">{{ form.estado.label }}</label>{{ form.estado }}</div>
+  </div>
+  <div class="acciones">
+    <button class="boton" type="submit">Buscar</button>
+    {% include 'entregas/_domicilios_quitar.html' %}
+  </div>
+</form>
+
+{% include 'entregas/_domicilios_resultados.html' %}
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/busqueda_en_vivo.js' %}"></script>{% endblock %}

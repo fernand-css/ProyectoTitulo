@@ -1,0 +1,29 @@
+{% extends 'recetas/base.html' %}
+{% load static %}
+{% block titulo %}Todas las recetas · Farmacia{% endblock %}
+{# Lista completa de recetas con búsqueda y filtro por situación. #}
+{% block migas_contenedor %}{% endblock %}
+{% block farmacia %}
+{% include 'recetas/_cabecera.html' with titulo='Recetas' texto='Busca una receta por paciente, RUT o código y revisa en qué situación está.' %}
+
+<section class="listado" aria-labelledby="titulo-listado">
+  <h2 id="titulo-listado">Todas las recetas</h2>
+  {# Búsqueda en vivo (static/js/busqueda_en_vivo.js): la lista se actualiza mientras se escribe, por POST. #}
+  <form method="post" class="busqueda busqueda-ancha" role="search" data-en-vivo="busqueda">
+    {% csrf_token %}
+    <label for="{{ form.buscar.id_for_label }}">{{ form.buscar.label }}</label>
+    <div class="busqueda-caja">
+      <div class="busqueda-campo">
+        <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-lupa"/></svg>
+        {{ form.buscar }}
+      </div>
+      <button class="boton" type="submit" name="situacion" value="{{ situacion }}">Buscar</button>
+    </div>
+    {{ form.pagina }}
+    {% include 'recetas/_recetas_filtros.html' %}
+  </form>
+
+  {% include 'recetas/_recetas_resultados.html' %}
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/busqueda_en_vivo.js' %}"></script>{% endblock %}

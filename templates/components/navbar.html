@@ -1,0 +1,53 @@
+{% comment %}
+  Menú lateral del computador (desde 64 rem de ancho). Con menos ancho se oculta y lo reemplazan la barra
+  superior y el dock inferior (components/barra_superior.html y dock.html). Sin JavaScript queda siempre
+  desplegado; el botón de plegar solo aparece con JavaScript. Las opciones salen de coreapp/navegacion.py.
+{% endcomment %}
+{% if request.user.is_authenticated and menu_principal %}
+<div class="menu" data-menu>
+  {# Primero en el orden del teclado; se ve sobre el borde de la tarjeta (menu.css). #}
+  <button class="menu-plegar" type="button" aria-expanded="true" aria-controls="menu-principal" aria-label="Plegar el menú" data-menu-plegar><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button>
+  <div class="menu-tarjeta">
+    <a class="menu-marca horizonte" href="{% url 'coreapp:inicio' %}">
+      <svg class="marca-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#marca"/></svg>
+      <span class="menu-marca-texto"><strong>Farmacia</strong><span>CESFAM San Nicolás</span></span>
+    </a>
+    <nav class="menu-nav" id="menu-principal" aria-label="Navegación principal">
+      <ul class="menu-lista">
+        {% for grupo in menu_principal.grupos %}
+        <li class="menu-grupo">
+          {% if grupo.titulo %}<p class="menu-grupo-titulo" id="menu-{{ grupo.clave }}">{{ grupo.titulo }}</p>{% endif %}
+          <ul{% if grupo.titulo %} aria-labelledby="menu-{{ grupo.clave }}"{% endif %}>
+            {% for opcion in grupo.opciones %}
+            <li>{% include 'components/_menu_enlace.html' %}</li>
+            {% endfor %}
+          </ul>
+        </li>
+        {% endfor %}
+        {# Configuración (2026-11-22): «Accesibilidad» despliega el tamaño del texto y el modo oscuro. #}
+        <li class="menu-grupo">
+          <p class="menu-grupo-titulo" id="menu-configuracion">Configuración</p>
+          <ul aria-labelledby="menu-configuracion">
+            <li>
+              <details class="menu-accesibilidad" data-accesibilidad>
+                <summary class="menu-enlace tiene-corta"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-accesibilidad"/></svg><span class="menu-texto">Accesibilidad</span><span class="menu-corta" aria-hidden="true">Acceso</span></summary>
+                {% include 'components/preferencias.html' with modo='menu' %}
+              </details>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <div class="menu-cuenta">
+      {% if menu_principal.persona %}
+      <p class="menu-persona"><span class="menu-avatar" aria-hidden="true">{{ menu_principal.persona.iniciales }}</span><span class="menu-persona-texto"><strong>{{ menu_principal.persona.nombre }}</strong><span>{{ menu_principal.persona.rol }}</span></span></p>
+      {% endif %}
+      {% if menu_principal.perfil %}{% include 'components/_menu_enlace.html' with opcion=menu_principal.perfil %}{% endif %}
+      <form action="{% url 'usuariosapp:logout' %}" method="post">
+        {% csrf_token %}
+        <button class="menu-enlace tiene-corta" type="submit"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-salir"/></svg><span class="menu-texto">Cerrar sesión</span><span class="menu-corta" aria-hidden="true">Salir</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}

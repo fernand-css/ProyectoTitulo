@@ -1,0 +1,101 @@
+{# Resumen de Recetas. Espera `tablero` (recetasapp.tablero.armar). Las entregas por día están en Indicadores. Todo número que va a un atributo SVG llega ya formateado. #}
+<div class="tablero">
+  <h2 class="sr-only">Resumen de recetas</h2>
+
+  <ul class="kpis" aria-label="Cifras principales">
+    {% for kpi in tablero.kpis %}
+    <li class="kpi-celda">
+      {% if kpi.enlace %}<a class="kpi{% if kpi.atencion %} kpi-atencion{% endif %}" href="{{ kpi.enlace }}">{% else %}<div class="kpi">{% endif %}
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#{{ kpi.icono }}"/></svg></span>
+        <span class="kpi-texto">
+          <span class="kpi-titulo">{{ kpi.titulo }}</span>
+          <span class="kpi-fila">
+            <strong class="kpi-valor">{{ kpi.valor }}</strong>
+            {% if kpi.tendencia %}
+            <svg class="tendencia" viewBox="0 0 {{ kpi.tendencia.ancho }} {{ kpi.tendencia.alto }}" aria-hidden="true" focusable="false">
+              {% if kpi.tendencia.ruta %}<path class="tendencia-linea" d="{{ kpi.tendencia.ruta }}"/>{% endif %}
+              {% if kpi.tendencia.ultimo %}<circle class="tendencia-punto" cx="{{ kpi.tendencia.ultimo.x }}" cy="{{ kpi.tendencia.ultimo.y }}" r="4"/>{% endif %}
+            </svg>
+            {% endif %}
+          </span>
+          <span class="kpi-nota">{% if kpi.sentido %}<span class="kpi-sentido" aria-hidden="true">{% if kpi.sentido == 'sube' %}▲{% elif kpi.sentido == 'baja' %}▼{% else %}={% endif %}</span> {% endif %}{{ kpi.nota }}</span>
+        </span>
+        {% if kpi.enlace %}<svg class="icono kpi-ir" aria-hidden="true" focusable="false"><use href="#i-flecha"/></svg>{% endif %}
+      {% if kpi.enlace %}</a>{% else %}</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="tablero-columnas">
+    <section class="tarjeta tarjeta-vencen" aria-labelledby="titulo-vencen">
+      <header class="tarjeta-cabeza">
+        <div><h3 id="titulo-vencen">Vencen primero</h3><p>Las recetas vigentes más cerca de su último día.</p></div>
+        {% if tablero.por_vencer_total %}<a class="tarjeta-enlace" href="{% url 'recetasapp:recetas_lista' %}?situacion=por_vencer">Ver las {{ tablero.por_vencer_total }} por vencer</a>{% endif %}
+      </header>
+      {% if tablero.por_vencer %}
+      <div class="tabla-caja">
+        <table class="tabla tabla-apilable" aria-label="Recetas vigentes que vencen primero">
+          <thead><tr><th scope="col">Paciente</th><th scope="col">Último día</th><th scope="col">Entregas</th><th scope="col" class="num">Quedan</th></tr></thead>
+          <tbody>
+            {% for receta in tablero.por_vencer %}
+            <tr>
+              <th scope="row"><a href="{% url 'recetasapp:receta_detalle' pk=receta.pk %}">{{ receta.paciente.apellidos }}, {{ receta.paciente.nombres }}</a><small>Receta {{ receta.codigo }}</small></th>
+              <td data-etiqueta="Último día">{{ receta.ultimo_dia|date:"j b Y" }}<small class="plazo{% if receta.dias <= 7 %} plazo-urgente{% endif %}">{% if receta.dias == 1 %}Vence mañana{% else %}En {{ receta.dias }} días{% endif %}</small></td>
+              <td data-etiqueta="Entregas"><div class="mini-barra" aria-hidden="true" style="--p: {{ receta.porcentaje }}"><span></span></div><small>{{ receta.puntos_resumen }}</small></td>
+              <td class="num" data-etiqueta="Quedan">{{ receta.entregas_restantes }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="tarjeta-vacia"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg><p>No hay recetas vigentes que venzan en los próximos {{ tablero.dias_por_vencer }} días.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="tarjeta tarjeta-situacion" aria-labelledby="titulo-situacion">
+      <header class="tarjeta-cabeza"><div><h3 id="titulo-situacion">Situación de las recetas</h3><p>{{ tablero.total }} receta{{ tablero.total|pluralize }} en total.</p></div></header>
+      {% if tablero.total %}
+      <div class="grafico" data-grafico="segmentos">
+        <ol class="segmentos" aria-label="Reparto de las recetas por situación">
+          {% for parte in tablero.situacion %}{% if parte.visible %}
+          <li class="segmento segmento-{{ parte.clave }}" style="--n: {{ parte.cantidad }}"><a href="{{ parte.enlace }}" data-tip="{{ parte.texto }}: {{ parte.cantidad }} ({{ parte.porcentaje }} %)"><span class="sr-only">{{ parte.texto }}: {{ parte.cantidad }}</span></a></li>
+          {% endif %}{% endfor %}
+        </ol>
+        <ul class="situacion-leyenda">
+          {% for parte in tablero.situacion %}
+          <li><a href="{{ parte.enlace }}" data-clave="{{ parte.clave }}">
+            <span class="muestra muestra-{{ parte.clave }}" aria-hidden="true"></span>
+            <span class="situacion-nombre"><svg class="icono" aria-hidden="true" focusable="false"><use href="#{{ parte.icono }}"/></svg>{{ parte.texto }}</span>
+            <span class="situacion-cifra"><strong>{{ parte.cantidad }}</strong> <small>{{ parte.porcentaje }} %</small></span>
+          </a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}
+      <div class="tarjeta-vacia"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-documento"/></svg><p>Todavía no hay recetas que mostrar.</p></div>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="carga-oscura" aria-labelledby="titulo-carga">
+    <div class="carga-titulo">
+      <h3 id="titulo-carga">Última carga del padrón</h3>
+      {% if tablero.carga %}<p>{{ tablero.carga.creado_en|date:"j \d\e F, H:i" }} · {{ tablero.carga.creado_por.get_username|default:"Cuenta retirada" }}</p>{% else %}<p>Todavía no se ha cargado ningún archivo.</p>{% endif %}
+    </div>
+    {% if tablero.carga %}
+    <dl class="carga-cifras">
+      <div><dt>Filas leídas</dt><dd>{{ tablero.carga.total_filas }}</dd></div>
+      <div><dt>Rechazadas</dt><dd>{{ tablero.carga.filas_rechazadas }}</dd></div>
+      <div><dt>Estado</dt><dd class="carga-estado">{{ tablero.carga.get_estado_display }}</dd></div>
+    </dl>
+    <div class="carga-barra">{% include 'recetas/_barra_carga.html' with carga=tablero.carga categorias=tablero.carga.categorias chica=True %}</div>
+    {% endif %}
+    <div class="acciones carga-acciones">
+      {% if rol == 'Jefa de Farmacia' or rol == 'superusuario' %}
+      {% if tablero.carga %}<a class="boton boton-sobre-oscuro" href="{% url 'recetasapp:importacion_detalle' referencia=tablero.carga.referencia %}">Ver el reporte</a>{% endif %}
+      <a class="boton" href="{% url 'recetasapp:importacion_nueva' %}"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-subir"/></svg>Importar padrón</a>
+      {% endif %}
+    </div>
+  </section>
+</div>

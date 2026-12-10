@@ -1,0 +1,238 @@
+/*
+  Atención y cola: la persona que se atiende y sus recetas a un lado, la fila y las ventanillas al otro.
+  Solo usa las variables de base.css. El contenido de [data-estado] se reemplaza cada segundo (static/js/cola.js).
+*/
+.cola-personal { width: 100%; }
+.cola-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.25rem; }
+.cola-cabecera h1 { margin-bottom: 0.3rem; }
+.cola-cabecera p, .cola-formulario + p { max-width: 70ch; }
+.cola-acciones, .cola-refresco { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1rem 0; }
+.cola-refresco { margin-top: 0; padding: 0.75rem 1rem; color: var(--secundario-texto); background: var(--panel-fondo); border: 1px solid var(--linea); border-radius: 0.55rem; }
+.cola-refresco p { margin: 0; }
+.cola-refresco [hidden] { display: none; }
+.cola-ayuda { margin: 0.4rem 0 0; font-size: 0.95rem; }
+
+/* Resumen de preparación: una franja baja con la estimación y la entrada a Preparación. */
+.cola-preparacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.4rem;
+  color: var(--panel-texto);
+  background: var(--panel-fondo);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-panel);
+}
+.cola-preparacion h2 { margin: 0 0 0.2rem; font-size: 1.15rem; }
+.cola-preparacion p { margin: 0.15rem 0; }
+
+/* La mesa: el puesto va primero en el orden de lectura y se dibuja a la derecha. */
+.cola-mesa { display: grid; grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr); grid-template-areas: "lateral puesto"; gap: 1.5rem; align-items: start; margin: 0 0 2rem; }
+.cola-puesto { grid-area: puesto; min-width: 0; padding: 1.5rem; background: var(--panel-fondo); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.cola-puesto-activo { border: 2px solid var(--marca-fondo); padding: 0; overflow: hidden; }
+.cola-puesto-activo > :not(.cola-puesto-cab):not(.cola-ahora):not(.cola-controles) { margin-inline: 1.5rem; }
+.cola-lateral { grid-area: lateral; display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.cola-puesto-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.cola-puesto-activo .cola-puesto-cab { margin: 0; padding: 1.1rem 1.5rem; color: var(--marca-texto); background: var(--marca-fondo); }
+.cola-puesto-cab h2 { margin: 0; font-size: 1.3rem; }
+.cola-situacion { margin: 0; padding: 0.15rem 0.8rem; color: var(--trigo-texto); background: var(--panel-fondo); border: 1px solid var(--linea); border-radius: 999px; font-size: 0.95rem; font-weight: 700; }
+.cola-puesto:not(.cola-puesto-activo) .cola-situacion { background: var(--trigo-fondo); border-color: var(--trigo-fondo); }
+.cola-sin-atencion { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 700; }
+
+/* Quien se atiende ahora */
+.cola-ahora { padding: 1.25rem 1.5rem 1.5rem; }
+.cola-ahora-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+.cola-numero { margin: 0; padding: 0.6rem 0.9rem; color: var(--enlace-texto); background: var(--trigo-fondo); border-radius: 0.65rem; font: 650 4.2rem/1 var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.cola-paciente { min-width: 0; }
+.cola-paciente p { margin: 0; }
+.cola-paciente-nombre { font-family: var(--fuente-titulo); font-size: 1.5rem; line-height: 1.2; }
+.cola-ahora .cola-acciones { margin: 1rem 0 0; }
+
+/* Recetas del turno */
+.cola-recetas { margin: 1.25rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+.cola-recetas h3 { margin: 0 0 0.7rem; font-size: 1.2rem; }
+.cola-recetas ul { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.cola-recetas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding: 0.9rem 1.1rem; border: 1px solid var(--linea); border-radius: 1rem; }
+.cola-recetas li > div { display: grid; flex: 1 1 12rem; }
+.cola-recetas li > div span { color: var(--secundario-texto); }
+.cola-recetas form, .cola-recetas p { margin: 0; }
+.cola-receta-estado { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.1rem 0.8rem 0.1rem 0.6rem; border-radius: 999px; font-size: 0.95rem; font-weight: 700; }
+.cola-receta-estado .icono { width: 1.1em; height: 1.1em; }
+.cola-receta-pendiente { color: var(--aviso-texto); background: var(--aviso-fondo); }
+.cola-receta-lista { background: var(--suave-fondo); }
+.cola-receta-lista .cola-receta-estado { color: var(--exito-texto); background: var(--exito-fondo); }
+
+.cola-cierre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+.cola-cierre a:not(.boton) { font-weight: 700; }
+.cola-controles { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--linea); }
+.cola-controles .cola-acciones { margin-top: 0; }
+.cola-puesto:not(.cola-puesto-activo) .cola-controles { padding: 0.5rem 0 0; border-top: 0; }
+/* Elección de ventanilla del Técnico: tarjetas como las de «Ventanillas» de la Q.F. (auto-fill: una sola no se estira). */
+.cola-elegir { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); margin: 1.25rem 0 0.5rem; }
+.cola-elegir .vent-tarjeta { gap: 0.85rem; padding: 1.2rem; }
+.cola-ocupar { margin: auto 0 0; }
+.cola-ocupar .boton { justify-content: center; width: 100%; min-height: 3rem; }
+.cola-sin-libres { margin: 1rem 0 0.5rem; padding: 0.85rem 1rem; color: var(--aviso-texto); background: var(--aviso-fondo); border-radius: 0.8rem; font-weight: 700; }
+
+/* Fila de espera */
+.cola-espera, .cola-ventanillas { padding: 1.25rem 1.25rem 1rem; background: var(--panel-fondo); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.cola-espera h2, .cola-ventanillas h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.75rem; margin: 0 0 0.4rem; font-size: 1.25rem; }
+.cola-total { color: var(--secundario-texto); font-family: var(--fuente-texto); font-size: 0.95rem; font-weight: 500; }
+.cola-ciclo { margin: 0 0 0.5rem; color: var(--secundario-texto); font-size: 0.95rem; }
+.cola-fila { margin: 0; padding: 0; list-style: none; }
+.cola-turno { display: flex; align-items: flex-start; gap: 0.9rem; margin-inline: -0.5rem; padding: 0.8rem 0.5rem; border-top: 1px solid var(--linea); border-radius: 0.7rem; }
+.cola-turno-numero { min-width: 3.4rem; color: var(--panel-texto); font: 700 1.5rem/1.2 var(--fuente-titulo); font-variant-numeric: tabular-nums; text-decoration: none; }
+.cola-turno-numero:hover { text-decoration: underline; }
+.cola-turno-datos { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.cola-turno-tipo { font-weight: 700; }
+.cola-turno-detalle { color: var(--secundario-texto); font-size: 0.95rem; }
+.cola-turno-nota { margin-top: 0.15rem; font-size: 0.95rem; }
+.cola-aviso { color: var(--aviso-texto); background: var(--aviso-fondo); }
+.cola-aviso .cola-turno-detalle, .cola-aviso .cola-turno-numero { color: var(--aviso-texto); }
+.cola-prioridad { color: var(--error-texto); background: var(--error-fondo); }
+.cola-prioridad .cola-turno-detalle, .cola-prioridad .cola-turno-numero { color: var(--error-texto); }
+.cola-vacia { padding: 0.9rem 0; border-top: 1px solid var(--linea); color: var(--secundario-texto); }
+.cola-paginacion { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.75rem; }
+.cola-paginacion span { color: var(--secundario-texto); }
+
+.cola-ventanillas ul { margin: 0; padding: 0; list-style: none; }
+.cola-ventanillas li { display: flex; flex-direction: column; padding: 0.7rem 0; border-top: 1px solid var(--linea); line-height: 1.3; }
+.cola-ventanillas li span { color: var(--secundario-texto); }
+
+/* Otras secciones y pantallas del personal (gestión, historial, cierre) */
+.cola-tabla { max-width: 100%; overflow-x: auto; }
+.cola-tabla table { width: 100%; border-collapse: collapse; }
+.cola-tabla caption { text-align: left; font-weight: 700; padding: .75rem; }
+.cola-tabla th, .cola-tabla td { padding: .9rem .7rem; text-align: left; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.cola-tabla thead { background: var(--suave-fondo); color: var(--suave-texto); }
+.cola-pendientes, .cola-regla { padding: 1rem 1.5rem; margin: 1.5rem 0; color: var(--suave-texto); background: var(--suave-fondo); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.cola-pendientes form { margin: .75rem 0; }
+.cola-ausentes { display: flex; flex-wrap: wrap; gap: .8rem 2rem; }
+.cola-historial li { margin-bottom: 1rem; }
+.cola-formulario { max-width: 48rem; }
+.cola-formulario fieldset { min-width: 0; padding: 1rem; border: 1px solid var(--borde); border-radius: 0.8rem; }
+.cola-formulario legend { font-weight: 700; }
+.cola-formulario input[type=checkbox], .cola-refresco input[type=checkbox] { width: 1.3rem; height: 1.3rem; vertical-align: middle; margin-right: .5rem; }
+.cola-formulario [disabled] { opacity: 1; color: var(--secundario-texto); }
+
+@media (max-width: 60rem) {
+  .cola-mesa { grid-template-columns: minmax(0, 1fr); grid-template-areas: "puesto" "lateral"; }
+  .cola-cabecera { flex-direction: column; }
+}
+@media (max-width: 40rem) {
+  .cola-numero { font-size: 3.4rem; }
+  .cola-puesto { padding: 1.1rem; }
+  .cola-puesto-activo { padding: 0; }
+  .cola-ahora, .cola-controles { padding-inline: 1.1rem; }
+  .cola-puesto-activo .cola-puesto-cab { padding-inline: 1.1rem; }
+}
+@media (forced-colors: active) {
+  .cola-puesto, .cola-espera, .cola-ventanillas, .cola-preparacion { border: 2px solid CanvasText; }
+}
+
+/* Letra de la fila: el color acompaña a la letra escrita, nunca la reemplaza. */
+.cola-letra, .cola-letras strong { display: inline-flex; align-items: center; justify-content: center; border-radius: 0.6rem; color: var(--sala-texto); font: 800 1.1rem/1 var(--fuente-titulo); background: var(--letra-g); }
+.cola-letra { flex-shrink: 0; width: 2.3rem; height: 2.3rem; }
+[data-letra="P"] > strong, .cola-letra[data-letra="P"] { background: var(--letra-p); }
+[data-letra="G"] > strong, .cola-letra[data-letra="G"] { background: var(--letra-g); }
+[data-letra="C"] > strong, .cola-letra[data-letra="C"] { background: var(--letra-c); }
+[data-letra="U"] > strong, .cola-letra[data-letra="U"] { background: var(--letra-u); }
+.cola-letras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0.25rem 0 0.75rem; padding: 0; list-style: none; }
+.cola-letras li { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.4rem; border: 1px solid var(--linea); border-radius: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cola-letras strong { width: 1.9rem; height: 1.9rem; }
+.cola-turno-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.cola-turno-acciones .boton, .cola-ventanillas .boton { min-height: 2.75rem; padding-inline: 0.8rem; font-size: 0.95rem; }
+.cola-ventanillas .boton { align-self: flex-start; margin-top: 0.5rem; }
+.cola-boton-urgencia, .cola-boton-terminar { color: var(--error-texto); border-color: currentColor; }
+.cola-turno { flex-wrap: wrap; }
+.cola-turno-numero { white-space: nowrap; }
+.cola-turno-datos { flex: 1 1 8rem; }
+.cola-turno-acciones { flex-basis: 100%; margin-top: 0.1rem; padding-inline-start: 3.2rem; }
+.cola-supervision { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 1rem 0 1.25rem; padding: 0; list-style: none; }
+.cola-supervision-ventanilla { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.1rem; border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--panel-fondo); }
+.cola-supervision-ventanilla h3 { margin: 0; font-size: 1.15rem; }
+.cola-supervision-cerrada { border: 2px dashed var(--borde); }
+.cola-supervision-estado { margin: 0; color: var(--secundario-texto); font-weight: 700; }
+.cola-supervision-turno { display: flex; align-items: center; gap: 0.6rem; margin: 0; font: 800 1.6rem/1 var(--fuente-titulo); }
+.cola-supervision .boton { align-self: flex-start; min-height: 2.75rem; }
+
+/* Cambio de fila y urgencia: opciones grandes con la letra escrita y su nombre; modal con fondo velado. */
+.cola-dialogo { width: min(36rem, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: var(--radio-panel); color: var(--panel-texto); background: var(--panel-fondo); box-shadow: var(--sombra-panel); }
+.cola-dialogo::backdrop { background: var(--velo); }
+.cola-dialogo h2 { margin-top: 0; font-size: 1.5rem; }
+.cola-dialogo-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.cola-opciones-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem; margin: 1rem 0; padding: 0; border: 0; }
+.cola-opciones-fila legend { margin-bottom: 0.5rem; padding: 0; font-weight: 700; }
+.cola-opcion { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-height: 7rem; padding: 0.9rem; border: 2px solid var(--linea); border-radius: var(--radio-panel); cursor: pointer; text-align: center; font-weight: 700; }
+.cola-opcion[hidden] { display: none; }
+.cola-opcion input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cola-opcion .cola-letra { width: 3rem; height: 3rem; font-size: 1.5rem; }
+.cola-opcion:hover { border-color: var(--borde); }
+.cola-opcion:has(input:checked) { border-color: var(--marca-fondo); background: var(--trigo-fondo); box-shadow: 0 0 0 2px var(--marca-fondo); }
+.cola-opcion:has(input:checked) .cola-opcion-nombre::after { content: " · elegida"; }
+.cola-opcion:has(input:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.cola-cambios { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; gap: 1rem; margin-bottom: 1.5rem; }
+.cola-cambio { display: flex; flex-direction: column; }
+.cola-cambio h2 { margin-top: 0; }
+.cola-cambio-urgencia { border-color: var(--error-texto); }
+.boton-urgencia { color: var(--accion-texto); background: var(--error-texto); border-color: var(--error-texto); }
+.boton-urgencia:hover { color: var(--accion-texto); background: var(--hover-fondo); border-color: var(--hover-fondo); }
+
+/* Página «Ventanillas» de la Q.F.: resumen, orden de llamado y una tarjeta por ventanilla. */
+.vent-cabecera { align-items: flex-end; flex-wrap: wrap; }
+.vent-agregar { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3.25rem; }
+.vent-agregar .icono, .vent-operador .icono { width: 1.25rem; height: 1.25rem; }
+.vent-resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.vent-resumen li { display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.25rem; border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--panel-fondo); font-weight: 700; }
+.vent-resumen-cifra { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; font: 900 1.4rem/1 var(--fuente-titulo); color: var(--suave-texto); background: var(--suave-fondo); }
+[data-estado="atendiendo"] > .vent-resumen-cifra { color: var(--exito-texto); background: var(--exito-fondo); }
+[data-estado="pausa"] > .vent-resumen-cifra { color: var(--aviso-texto); background: var(--aviso-fondo); }
+[data-estado="cerrada"] > .vent-resumen-cifra { color: var(--error-texto); background: var(--error-fondo); }
+.vent-orden { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-bottom: 1.5rem; padding: 1.5rem 1.75rem; border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--panel-fondo); }
+.vent-orden-cuerpo { display: flex; flex: 1 1 32rem; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.vent-orden h2 { margin: 0; font-size: 1.5rem; }
+.vent-orden p { margin: 0; color: var(--secundario-texto); }
+.vent-orden-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+.vent-orden-urgencia { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem 0.4rem 0.4rem; border-radius: 0.85rem; color: var(--error-texto); background: var(--error-fondo); font-weight: 800; }
+.vent-orden-luego { color: var(--secundario-texto); }
+.vent-orden-ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-weight: 800; }
+.vent-orden-ciclo li { display: inline-flex; align-items: center; gap: 0.4rem; }
+ol.vent-orden-ciclo li + li::before { content: "\203A"; color: var(--secundario-texto); font-size: 1.4rem; }
+.vent-orden-ciclo .cola-letra { width: 2.75rem; height: 2.75rem; font-size: 1.35rem; }
+.vent-seccion h2 { margin: 0 0 0.85rem; font-size: 1.5rem; }
+.vent-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.vent-tarjeta { display: flex; flex-direction: column; gap: 1rem; padding: 1.35rem; border: 1px solid var(--linea); border-radius: 1.25rem; background: var(--panel-fondo); }
+.vent-tarjeta[data-estado="cerrada"] { border: 2px dashed var(--borde); background: transparent; }
+.vent-tarjeta-cab { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.vent-tarjeta-cab h3 { margin: 0; font-size: 1.35rem; }
+.vent-estado { flex-shrink: 0; padding: 0.3rem 0.75rem; border: 1px solid var(--linea); border-radius: 999px; font-size: 0.9rem; font-weight: 800; color: var(--suave-texto); background: var(--suave-fondo); }
+.vent-estado::before { content: "\25CB  "; }
+.vent-estado[data-estado="atendiendo"], .vent-estado[data-estado="esperando"] { color: var(--exito-texto); background: var(--exito-fondo); border-color: transparent; }
+.vent-estado[data-estado="atendiendo"]::before { content: "\25CF  "; }
+.vent-estado[data-estado="esperando"]::before { content: "\21BB  "; }
+.vent-estado[data-estado="pausa"] { color: var(--aviso-texto); background: var(--aviso-fondo); border-color: transparent; }
+.vent-estado[data-estado="pausa"]::before { content: "\275A\275A  "; }
+.vent-estado[data-estado="cerrada"] { color: var(--error-texto); background: var(--error-fondo); border-color: transparent; }
+.vent-estado[data-estado="cerrada"]::before { content: "\2298  "; }
+.vent-turno { display: flex; align-items: center; gap: 0.85rem; min-height: 3rem; padding: 0.85rem 1rem; border-radius: 0.9rem; color: var(--secundario-texto); background: var(--suave-fondo); }
+.vent-turno .cola-letra { width: 3rem; height: 3rem; font-size: 1.5rem; }
+.vent-turno-rotulo { display: block; font-size: 0.9rem; }
+.vent-turno strong { display: block; color: var(--panel-texto); font: 800 1.75rem/1.1 var(--fuente-titulo); }
+.vent-operador { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+.vent-admite { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.vent-admite-rotulo { flex-basis: 100%; color: var(--secundario-texto); font-size: 0.9rem; font-weight: 700; }
+.vent-admite-letras { display: flex; gap: 0.35rem; }
+.vent-admite .cola-letra { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.vent-admite-texto { color: var(--secundario-texto); font-size: 0.9rem; }
+.vent-acciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: auto; }
+.vent-acciones .boton { justify-content: center; min-height: 3rem; padding-inline: 0.6rem; text-align: center; }
+.vent-retiradas { margin-bottom: 1.5rem; padding: 1rem 1.35rem; border: 1px solid var(--linea); border-radius: var(--radio-panel); background: var(--panel-fondo); }
+.vent-retiradas summary { min-height: 1.75rem; font-weight: 800; cursor: pointer; }
+.vent-retiradas ul { margin: 0.75rem 0 0; padding-left: 1.25rem; color: var(--secundario-texto); }
+@media (max-width: 52rem) {
+  .vent-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vent-agregar { width: 100%; justify-content: center; }
+}

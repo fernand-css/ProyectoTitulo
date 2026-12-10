@@ -1,0 +1,26 @@
+{% extends 'recetas/base.html' %}
+{% load static %}
+{% block titulo %}Pendientes de retiro · Recetas{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/preparacion.css' %}">{% endblock %}
+{% block migas_contenedor %}{% endblock %}
+{% block farmacia %}
+{% include 'recetas/_cabecera.html' with titulo='Recetas' texto='Preparaciones listas que no se entregaron al cerrar el turno.' %}
+
+<h2 class="seccion-subtitulo">Pendientes de retiro</h2>
+
+{# Búsqueda en vivo (static/js/busqueda_en_vivo.js): la lista se actualiza mientras se escribe, por POST. #}
+<form class="preparacion-busqueda" method="post" role="search" data-en-vivo="busqueda">
+  {% csrf_token %}
+  <label for="{{ form.buscar.id_for_label }}">{{ form.buscar.label }}</label>
+  <div class="preparacion-busqueda-caja">
+    {{ form.buscar }}
+    <button class="boton" type="submit">Buscar</button>
+    {% include 'recetas/_pendientes_limpiar.html' %}
+  </div>
+  {{ form.pagina }}
+  {% if form.buscar.errors %}<div class="message message-error" role="alert">{{ form.buscar.errors }}</div>{% endif %}
+</form>
+
+{% include 'recetas/_pendientes_resultados.html' %}
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/busqueda_en_vivo.js' %}"></script>{% endblock %}

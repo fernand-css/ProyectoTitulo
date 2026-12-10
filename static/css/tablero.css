@@ -1,0 +1,206 @@
+/*
+  Resumen de Recetas (cifras con tendencia, barra segmentada, «vencen primero» y última carga) y las piezas de
+  gráfico que comparte el panel de Indicadores (tarjetas, columnas con promedio móvil, tabla de datos).
+  Solo usa variables de base.css: no declara colores propios (lo vigila coreapp/tests/test_estaticos.py).
+  Colores de los gráficos: --serie-1 (azul) para lo que se cuenta, --serie-2 (ámbar oscuro) para su promedio
+  y --neutro-1..3 para lo que no se destaca.
+  El movimiento va en @keyframes cuyo estado inicial es el final, de modo que sin animación (reducir movimiento,
+  impresión, errores de carga) todo se ve completo. base.css apaga las animaciones con «reducir movimiento».
+*/
+
+.tablero { display: grid; gap: 1.5rem; margin-bottom: 2rem; }
+
+/* ------------------------------------------------------------------ Cifras principales */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.kpi-celda { display: flex; }
+.kpi {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  color: var(--panel-texto);
+  background: var(--panel-fondo);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-panel);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+a.kpi:hover { background: var(--suave-fondo); border-color: var(--ladrillo); }
+/* La flecha avisa que la cifra se puede pulsar para ver la lista que la explica. */
+.kpi-ir { flex: none; align-self: center; margin-left: auto; width: 1.3rem; height: 1.3rem; color: var(--ladrillo); transition: transform 0.15s; }
+a.kpi:hover .kpi-ir { transform: translateX(0.25rem); }
+a.kpi:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.kpi-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--ladrillo);
+  background: var(--trigo-fondo);
+  border-radius: 0.6rem;
+}
+.kpi-icono .icono { width: 1.5rem; height: 1.5rem; }
+.kpi-texto { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.25; }
+.kpi-titulo { color: var(--secundario-texto); font-weight: 600; }
+.kpi-fila { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.kpi-valor { margin: 0.1rem 0; font-family: var(--fuente-titulo); font-size: 2.3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.kpi-nota { color: var(--secundario-texto); font-size: 0.93rem; }
+.kpi-sentido { color: var(--tinta); font-size: 0.8rem; }
+/* «Por vencer» pide atención: borde y ícono ámbar, y el texto que dice por qué. */
+.kpi-atencion { border: 1px solid var(--serie-2); }
+.kpi-atencion .kpi-icono { color: var(--aviso-texto); background: var(--aviso-fondo); }
+
+/* Tendencia mínima junto a una cifra: solo la forma de los últimos 14 días y su último punto (8 px). */
+.tendencia { flex: none; width: 5.3rem; height: auto; overflow: visible; }
+.tendencia-linea { fill: none; stroke: var(--serie-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tendencia-punto { fill: var(--serie-1); stroke: var(--panel-fondo); stroke-width: 2; }
+
+/* ------------------------------------------------------------------ Tarjetas */
+/* Dos columnas: «vencen primero» (ancha) | situación (angosta). */
+.tablero-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.tarjeta { min-width: 0; padding: 1.4rem; background: var(--panel-fondo); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.tarjeta-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.tarjeta-cabeza h3 { margin: 0 0 0.2rem; font-size: 1.25rem; }
+.tarjeta-cabeza p { margin: 0; color: var(--secundario-texto); font-size: 0.95rem; }
+.tarjeta-enlace { font-weight: 700; }
+.tarjeta-vacia { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; color: var(--suave-texto); background: var(--suave-fondo); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.tarjeta-vacia .icono { flex: none; width: 2rem; height: 2rem; color: var(--ladrillo); }
+.tarjeta-vacia p { margin: 0; }
+
+/* ------------------------------------------------------------------ Gráficos: base común */
+.grafico { position: relative; margin: 0; }
+.grafico-leyenda { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin: 0 0 0.6rem; padding: 0; list-style: none; font-size: 0.95rem; }
+.grafico-leyenda li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.grafico-muestra { flex: none; display: inline-block; }
+.grafico-muestra-columna { width: 0.75rem; height: 1rem; background: var(--serie-1); border-radius: 0.25rem 0.25rem 0 0; }
+.grafico-muestra-linea { width: 1.6rem; height: 0; border-top: 2px solid var(--serie-2); }
+.grafico-rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafico-eje { fill: var(--secundario-texto); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Un único cuadro de ayuda que sigue al puntero; lo crea graficos.js y solo repite el texto de los datos. */
+.grafico-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 16rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--hover-texto);
+  background: var(--hover-fondo);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.grafico-tip[hidden] { display: none; }
+
+/* ------------------------------------------------------------------ Columnas por día (panel de Indicadores) */
+.columnas { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.columna { fill: var(--serie-1); transform-box: fill-box; transform-origin: bottom; }
+.columnas-promedio { fill: none; stroke: var(--serie-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+/* Cada día tiene una ranura invisible del alto del gráfico: al pasar sobre ella se marca el día y aparece su texto. */
+.ranura { fill: transparent; }
+.ranura:hover { fill: var(--serie-1); fill-opacity: 0.1; }
+.datos { margin-top: 0.9rem; }
+.datos summary { cursor: pointer; font-weight: 700; }
+.datos-tabla { max-height: 18rem; margin-top: 0.75rem; overflow: auto; }
+.datos .tabla { max-width: 32rem; }
+
+/* ------------------------------------------------------------------ Situación: barra segmentada */
+.segmentos { display: flex; gap: 2px; height: 1.75rem; margin: 0 0 1rem; padding: 0; overflow: hidden; border-radius: 0.5rem; list-style: none; }
+.segmento { flex: var(--n) 1 0%; min-width: 0.5rem; transform-origin: left; }
+.segmento a { display: block; height: 100%; transition: opacity 0.2s; }
+.segmento a:focus-visible { outline-offset: -3px; }
+.segmento-vigente a, .muestra-vigente { background: var(--serie-1); }
+.segmento-futura a, .muestra-futura { background: var(--neutro-1); }
+.segmento-agotada a, .muestra-agotada { background: var(--neutro-2); }
+.segmento-vencida a, .muestra-vencida { background: var(--neutro-3); }
+.situacion-leyenda { margin: 0; padding: 0; list-style: none; }
+.situacion-leyenda li + li { border-top: 1px solid var(--linea); }
+.situacion-leyenda a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.55rem 0.3rem; color: var(--panel-texto); text-decoration: none; }
+.situacion-leyenda a:hover { background: var(--suave-fondo); }
+.situacion-leyenda .muestra { width: 1.1rem; height: 1.1rem; border-radius: 0.3rem; }
+.situacion-nombre { display: inline-flex; align-items: center; gap: 0.4rem; }
+.situacion-nombre .icono { width: 1.1em; height: 1.1em; }
+.situacion-cifra { text-align: right; font-variant-numeric: tabular-nums; }
+.situacion-cifra strong { font-family: var(--fuente-titulo); font-size: 1.2rem; }
+.situacion-cifra small { color: var(--secundario-texto); font-size: 0.9rem; }
+/* Al pasar por una parte de la leyenda, las demás partes de la barra se apagan. */
+.grafico:has([data-clave="vigente"]:hover, [data-clave="vigente"]:focus-visible) .segmento:not(.segmento-vigente) a,
+.grafico:has([data-clave="futura"]:hover, [data-clave="futura"]:focus-visible) .segmento:not(.segmento-futura) a,
+.grafico:has([data-clave="agotada"]:hover, [data-clave="agotada"]:focus-visible) .segmento:not(.segmento-agotada) a,
+.grafico:has([data-clave="vencida"]:hover, [data-clave="vencida"]:focus-visible) .segmento:not(.segmento-vencida) a { opacity: 0.3; }
+
+/* ------------------------------------------------------------------ Ranking: vencen primero */
+.tarjeta .tabla { font-size: 1rem; }
+.tarjeta .tabla th small, .tarjeta .tabla td small { display: block; margin-top: 0.15rem; color: var(--secundario-texto); font-size: 0.9rem; font-weight: 400; }
+.tarjeta .tabla tbody th a { color: var(--enlace-texto); }
+.tarjeta .tabla .mini-barra { width: min(100%, 8rem); margin: 0.3rem 0 0.1rem; }
+.tarjeta .tabla .mini-barra span { transform-origin: left; }
+.plazo-urgente { color: var(--error-texto) !important; font-weight: 700 !important; }
+
+/* ------------------------------------------------------------------ Última carga: tarjeta oscura */
+.carga-oscura {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.5fr) auto minmax(5rem, 0.7fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1.6rem 1.75rem;
+  color: var(--pie-texto);
+  background: var(--pie-fondo);
+  border-radius: var(--radio-panel);
+}
+.carga-oscura h3 { margin: 0 0 0.2rem; color: var(--pie-texto); font-size: 1.3rem; }
+.carga-titulo p { margin: 0; font-size: 0.95rem; }
+.carga-cifras { display: flex; gap: 1.75rem; margin: 0; }
+.carga-cifras dt { font-size: 0.9rem; }
+.carga-cifras dd { margin: 0; font-family: var(--fuente-titulo); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.carga-cifras .carga-estado { font-size: 1.1rem; }
+.carga-barra .barra-carga { margin: 0; border-color: var(--pie-texto); }
+.carga-acciones { justify-content: flex-end; }
+.boton-sobre-oscuro { color: var(--pie-texto); background: transparent; border-color: var(--pie-texto); }
+.boton-sobre-oscuro:hover { color: var(--trigo-texto); background: var(--trigo-fondo); border-color: var(--trigo-fondo); }
+
+/* ------------------------------------------------------------------ Lista completa */
+.listado > h2 { margin-bottom: 0.5rem; }
+.listado .busqueda { margin-top: 0.5rem; padding: 1.25rem; background: var(--trigo-fondo); color: var(--trigo-texto); border-radius: var(--radio-panel); }
+
+/* ------------------------------------------------------------------ Movimiento (estado final como base) */
+@keyframes dibujar { from { stroke-dashoffset: 1; } }
+@keyframes subir { from { transform: scaleY(0); } }
+
+/* ------------------------------------------------------------------ Pantallas pequeñas */
+@media (max-width: 72rem) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carga-oscura { grid-template-columns: minmax(0, 1fr) auto; }
+  .carga-barra { grid-column: 1 / -1; }
+  .carga-acciones { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 60rem) {
+  /* Una sola columna, en el orden de lectura: lo que vence primero y la situación. */
+  .tablero-columnas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 44rem) {
+  /* El SVG se reduce a ~50 % de su tamaño: textos y trazo se agrandan para seguir siendo legibles. */
+  .grafico-eje { font-size: 24px; }
+  .columnas-promedio { stroke-width: 4.4; }
+  .kpis { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .kpi-valor { font-size: 2.1rem; }
+  .tarjeta { padding: 1.1rem; }
+  .carga-oscura { grid-template-columns: minmax(0, 1fr); }
+  .carga-cifras { flex-wrap: wrap; gap: 1rem 1.5rem; }
+  .carga-acciones { justify-content: flex-start; }
+  .listado .busqueda { padding: 1rem; }
+}
+
+@media (forced-colors: active) {
+  .kpi, .tarjeta { border-color: CanvasText; }
+  .columna { forced-color-adjust: none; fill: Highlight; }
+  .columnas-promedio { stroke: CanvasText; }
+  .segmento a { forced-color-adjust: none; }
+  .segmento-vigente a { background: Highlight; }
+  .segmento-futura a, .segmento-agotada a, .segmento-vencida a { background: CanvasText; }
+}
+@media print {
+  .datos { display: none; }
+}

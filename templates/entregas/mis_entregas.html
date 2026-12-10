@@ -1,0 +1,44 @@
+{% extends 'entregas/base.html' %}
+{% load static %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block titulo %}Mis entregas · Entregas en terreno{% endblock %}
+{% block entregas %}
+{% include 'entregas/_cabecera.html' with titulo='Mis entregas' texto='Tus visitas de hoy en orden de visita, las registradas hoy y las próximas. Registra cada una al visitar el domicilio.' %}
+
+{% include 'entregas/_estado_sin_conexion.html' with cuenta=request.user.pk descargar=True cerrable=True %}
+
+<p class="resumen-visitas"><time datetime="{{ hoy|date:'Y-m-d' }}">{{ hoy|date:"l d/m" }}</time> · Por visitar ({{ ruta.paradas|length }}) · Registradas hoy ({{ ruta.registradas|length }}) · Próximas ({{ ruta.proximas|length }})</p>
+
+{% if not ruta.paradas and not ruta.registradas and not ruta.proximas %}
+<div class="vacio">
+  <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-ubicacion"/></svg>
+  <div>
+    <h2>No tienes entregas asignadas</h2>
+    <p>Cuando la Q.F. programe una visita a tu nombre, aparecerá aquí con la dirección, las referencias y las recetas.</p>
+    <div class="acciones"><a class="boton boton-secundario" href="{% url 'entregasapp:domicilios' %}">Ver domicilios</a></div>
+  </div>
+</div>
+{% else %}
+<p class="orden-estado" id="orden-estado" role="status" aria-live="polite" data-orden-estado></p>
+{% include 'entregas/_ruta.html' %}
+
+<details class="panel restablecer-orden" data-restablecer{% if not ruta.manual %} hidden{% endif %}>
+  <summary>Volver al orden sugerido</summary>
+  <p>Se descartará tu orden de hoy y las visitas volverán al orden sugerido según distancia por camino (o en línea recta si el servidor de rutas no responde), desde {% if ruta.parte_del_origen %}el CESFAM{% else %}la última visita registrada{% endif %}.</p>
+  <form method="post" action="{% url 'entregasapp:orden_sugerido' %}">
+    {% csrf_token %}{{ restablecer.version }}{{ restablecer.operacion_id }}
+    <button class="boton" type="submit">Sí, volver al orden sugerido</button>
+  </form>
+</details>
+
+{% if ruta.proximas %}
+<section class="visitas" aria-labelledby="titulo-proximas">
+  <h2 id="titulo-proximas">Próximas ({{ ruta.proximas|length }})</h2>
+  <p class="suave">Sin número: entran a tu ruta el día de la visita.</p>
+  {% for intento in ruta.proximas %}{% include 'entregas/_tarjeta_intento.html' with registrable=False controles=False compacta=True %}{% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{{ teselas|json_script:"datos-teselas" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script><script src="{% static 'js/entregas/mapa.js' %}"></script><script src="{% static 'js/entregas/tarjetas.js' %}"></script><script src="{% static 'js/entregas/orden.js' %}"></script><script src="{% static 'js/entregas/ayuda_breve.js' %}"></script><script defer src="{% static 'js/entregas/sincronizar.js' %}"></script><script defer src="{% static 'js/entregas/sin_conexion.js' %}"></script>{% endblock %}

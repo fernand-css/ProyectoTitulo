@@ -1,0 +1,43 @@
+{% extends 'recetas/base.html' %}
+{% load static %}
+{% block titulo %}Pacientes · Farmacia{% endblock %}
+{# La banda de búsqueda es lo primero que se ve: el trabajo de ventanilla empieza buscando a una persona. #}
+{% block migas_contenedor %}{% endblock %}
+{% block cabecera_pagina %}
+<section class="padron-cabecera" aria-labelledby="titulo-padron">
+  <div class="padron-cabecera-int">
+    <nav class="migas" aria-label="Ruta de navegación"><ol>
+      <li><a href="{% url 'coreapp:inicio' %}">Inicio</a></li>
+      <li><span aria-current="page">Pacientes</span></li>
+    </ol></nav>
+    <div class="padron-titulo">
+      <div>
+        <h1 id="titulo-padron">Pacientes</h1>
+        <p>Busca a una persona por RUT o apellido para ver su ficha, sus recetas y cuántas entregas le quedan.</p>
+      </div>
+      {% if rol == 'Jefa de Farmacia' or rol == 'superusuario' %}
+      <div class="acciones">
+        <a class="boton" href="{% url 'recetasapp:importaciones' %}"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-subir"/></svg>Importaciones</a>
+      </div>
+      {% endif %}
+    </div>
+    {# Búsqueda en vivo (static/js/busqueda_en_vivo.js): la lista se actualiza mientras se escribe, por POST. #}
+    <form method="post" class="busqueda" role="search" data-en-vivo="busqueda">
+      {% csrf_token %}
+      <label for="{{ form.buscar.id_for_label }}">{{ form.buscar.label }}</label>
+      <div class="busqueda-caja">
+        <div class="busqueda-campo">
+          <svg class="icono" aria-hidden="true" focusable="false"><use href="#i-lupa"/></svg>
+          {{ form.buscar }}
+        </div>
+        <button class="boton" type="submit" name="filtro" value="{{ filtro }}">Buscar</button>
+      </div>
+      {{ form.pagina }}
+      {% include 'recetas/_pacientes_filtros.html' %}
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block farmacia %}{% include 'recetas/_pacientes_resultados.html' %}{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/busqueda_en_vivo.js' %}"></script>{% endblock %}

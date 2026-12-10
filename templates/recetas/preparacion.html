@@ -1,0 +1,21 @@
+{% extends 'recetas/base.html' %}
+{% load static %}
+{% block titulo %}Por preparar · Recetas{% endblock %}
+{% block estilos %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/preparacion.css' %}">{% endblock %}
+{% block migas_contenedor %}{% endblock %}
+{% block farmacia %}
+{% include 'recetas/_cabecera.html' with titulo='Recetas' texto='Ordena las recetas que esperan su preparación y registra cuándo quedan listas.' %}
+
+<h2 class="seccion-subtitulo">Por preparar</h2>
+<section class="preparacion-resumen" aria-label="Estimación de espera de hoy">
+  <p class="preparacion-estimacion">{{ estimacion.frase }}</p>
+  <p>{{ estimacion.pendientes }} receta{{ estimacion.pendientes|pluralize }} por preparar
+    · promedio {% if estimacion.usa_valor_predeterminado %}predeterminado de {% endif %}{{ promedio_minutos|floatformat:0 }} min
+    ({{ estimacion.muestras }} muestra{{ estimacion.muestras|pluralize }})
+    · {{ estimacion.ventanillas }} ventanilla{{ estimacion.ventanillas|pluralize }} en atención
+  </p>
+</section>
+
+{% include 'recetas/preparacion_lista.html' %}
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/preparacion.js' %}"></script>{% endblock %}

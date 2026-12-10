@@ -1,0 +1,102 @@
+{% extends 'components/Layout/base.html' %}
+{% load static %}
+{% block titulo %}Inicio · Farmacia{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/inicio.css' %}">{% endblock %}
+{% block contenido %}
+{% now "G" as hora %}
+<div class="contenedor pagina inicio">
+  <section class="inicio-saludo" aria-labelledby="titulo-inicio">
+    <h1 id="titulo-inicio">{% if hora|add:0 < 12 %}Buenos días{% elif hora|add:0 < 20 %}Buenas tardes{% else %}Buenas noches{% endif %}, {% firstof request.user.first_name request.user.get_username %}</h1>
+    <p class="rol-chip"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-escudo-ok"/></svg>{{ nombre_rol }}</p>
+    <p class="inicio-lugar">Todo listo para una nueva jornada en Farmacia.</p>
+    <p class="inicio-fecha"><time datetime="{% now 'Y-m-d' %}">{% now 'l j \d\e F' %}</time></p>
+  </section>
+
+  {% if hoy_en_espera is not None %}
+  <section class="hoy" aria-labelledby="titulo-hoy">
+    <h2 id="titulo-hoy" class="sr-only">Lo que espera hoy</h2>
+    <ul class="hoy-lista">
+      <li><a class="hoy-dato" href="{% url 'turnosapp:panel' %}">
+        <strong class="hoy-numero">{{ hoy_en_espera }}</strong>
+        <span class="hoy-texto"><span>{{ hoy_en_espera|pluralize:"persona espera,personas esperan" }}</span><small>en la fila de hoy</small></span>
+        <svg class="icono hoy-flecha" aria-hidden="true" focusable="false"><use href="#i-flecha"/></svg>
+      </a></li>
+      <li><a class="hoy-dato" href="{% url 'recetasapp:preparacion' %}">
+        <strong class="hoy-numero">{{ hoy_por_preparar }}</strong>
+        <span class="hoy-texto"><span>{{ hoy_por_preparar|pluralize:"receta por preparar,recetas por preparar" }}</span><small>de los turnos de hoy</small></span>
+        <svg class="icono hoy-flecha" aria-hidden="true" focusable="false"><use href="#i-flecha"/></svg>
+      </a></li>
+    </ul>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="titulo-trabajo">
+    <h2 id="titulo-trabajo" class="accesos-titulo">Tu trabajo en la unidad</h2>
+    {% if rol %}
+    <ul class="accesos">
+      {% if rol == 'Técnico en Farmacia' %}
+      <li class="acceso-bloque">
+        <span class="acceso-bloque-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-turno"/></svg></span>
+        <h3 id="titulo-bloque">Atención</h3>
+        <p>Llama al siguiente turno, prepara las recetas y registra las entregas, todo desde una sola pantalla.</p>
+        <div class="acciones">
+          <a class="boton" href="{% url 'turnosapp:panel' %}">Abrir atención y cola</a>
+          <a class="boton boton-secundario" href="{% url 'recetasapp:recetas' %}">Recetas</a>
+        </div>
+      </li>
+      {% elif rol == 'Jefa de Farmacia' or rol == 'superusuario' %}
+      <li class="acceso-bloque">
+        <span class="acceso-bloque-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-documento"/></svg></span>
+        <h3 id="titulo-bloque">Recetas y pacientes</h3>
+        <p>Revisa qué recetas siguen vigentes y cuáles vencen pronto, y busca a cualquier paciente del padrón.</p>
+        <div class="acciones">
+          <a class="boton" href="{% url 'recetasapp:recetas' %}">Recetas</a>
+          <a class="boton boton-secundario" href="{% url 'recetasapp:pacientes' %}">Pacientes</a>
+        </div>
+      </li>
+      {% endif %}
+      {% if rol == 'Técnico en Farmacia' %}
+      <li><a class="acceso" href="{% url 'recetasapp:pacientes' %}">
+        <span class="acceso-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-padron"/></svg></span>
+        <strong>Pacientes</strong><span>Busca a una persona por RUT o apellido y revisa sus recetas.</span>
+      </a></li>
+      {% endif %}
+      {% if rol == 'Jefa de Farmacia' or rol == 'superusuario' %}
+      <li><a class="acceso" href="{% url 'turnosapp:panel' %}">
+        <span class="acceso-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-turno"/></svg></span>
+        <strong>Atención</strong><span>Mira la fila de espera y qué ventanillas están atendiendo.</span>
+      </a></li>
+      <li><a class="acceso" href="{% url 'usuariosapp:gestion_usuarios' %}">
+        <span class="acceso-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-usuarios"/></svg></span>
+        <strong>Usuarios</strong><span>Crea y administra las cuentas del equipo.</span>
+      </a></li>
+      {% endif %}
+      <li><a class="acceso" href="{% url 'usuariosapp:perfil' %}">
+        <span class="acceso-icono"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-usuario"/></svg></span>
+        <strong>Mi perfil</strong><span>Revisa tus datos, tu correo y tu contraseña.</span>
+      </a></li>
+    </ul>
+    {% endif %}
+    {% if rol == 'Encargado de entrega' or not rol %}
+    <div class="panel inicio-rol" role="group" aria-labelledby="titulo-perfil">
+      {% if rol == 'Encargado de entrega' %}
+        <h3 id="titulo-perfil" class="panel-titulo"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-ubicacion"/></svg>{{ nombre_rol }}</h3>
+        <p>Este es el punto de acceso a tus herramientas de entrega en terreno.</p>
+        <div class="acciones"><a class="boton" href="{% url 'entregasapp:mis' %}">Mis entregas</a><a class="boton boton-secundario" href="{% url 'entregasapp:domicilios' %}">Domicilios</a></div>
+      {% else %}
+        <h3 id="titulo-perfil" class="panel-titulo"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>{{ nombre_rol }}</h3>
+        <p>Tu cuenta aún no tiene un perfil asignado. Solicita su asignación a la administración.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    <section class="sesion" aria-labelledby="titulo-sesion">
+      <h3 id="titulo-sesion"><svg class="icono" aria-hidden="true" focusable="false"><use href="#i-escudo-ok"/></svg>Sesión activa</h3>
+      <dl class="sesion-datos">
+        <div><dt>Cuenta</dt><dd>{{ request.user.get_username }}</dd></div>
+        <div><dt>Perfil</dt><dd>{{ nombre_rol }}</dd></div>
+      </dl>
+      <p>Cierra tu sesión al terminar, especialmente en equipos compartidos. <a href="{% url 'usuariosapp:perfil' %}">Revisar mi perfil</a></p>
+    </section>
+  </section>
+</div>
+{% endblock %}
